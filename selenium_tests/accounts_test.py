@@ -42,7 +42,7 @@ class TestLogin:
         assert browser.find_element(By.NAME, 'email').is_displayed()
         
 
-    def test_login_forgot_password_link(self, browser, live_server):
+    def test_login_forgot_password_link(self, browser, live_server, test_user):
         pytest.skip('Test not written yet. Awaiting forgot password functionality.')
 
 
@@ -53,15 +53,24 @@ class TestLogin:
         browser.get(live_server.url + '/user_login/')
         assert not browser.find_elements(By.CSS_SELECTOR, '.alert')
         browser.find_element(By.NAME, 'email').send_keys('testuser@unomaha.edu')
-        browser.find_element(By.NAME, 'password').send_keys('t3stp4ssw0rd')
+        browser.find_element(By.NAME, 'password').send_keys('T3stp@ssword4Sel')
         browser.find_element(By.CSS_SELECTOR, 'button[type="submit"]').click()
         assert browser.current_url.endswith('/user_login/')
         alert = WebDriverWait(browser, 10).until(EC.visibility_of_element_located((By.CSS_SELECTOR, ".alert")))
         assert "Invalid email or password." in alert.text
         
 
-    def test_login_incorrect_password(self, browser, live_server):
-        pytest.skip('Test not written yet. Awaiting user model.')
+    def test_login_incorrect_password(self, browser, live_server, test_user) -> None:
+        """
+        Attempting to log in with a wrong password displays an error and remains on the login page
+        """
+        browser.get(live_server.url + '/user_login/')
+        browser.find_element(By.NAME, 'email').send_keys('seltestuser@unomaha.edu')
+        browser.find_element(By.NAME, 'password').send_keys('WrongPassword123!')
+        browser.find_element(By.CSS_SELECTOR, 'button[type="submit"]').click()
+        assert browser.current_url.endswith('/user_login/')
+        alert = WebDriverWait(browser, 10).until(EC.visibility_of_element_located((By.CSS_SELECTOR, ".alert")))
+        assert "Invalid email or password." in alert.text
 
 
     def test_login_empty_form(self, browser, live_server) -> None:
@@ -73,8 +82,16 @@ class TestLogin:
         assert browser.current_url.endswith('/user_login/')
         
 
-    def test_login_valid(self, browser, live_server):
-        pytest.skip('Test not written yet. Awaiting user model.')
+    def test_login_valid(self, browser, live_server, test_user) -> None:
+        """
+        Submitting correct login credentials proceeds to Comhluadar site.
+        """
+        browser.get(live_server.url + '/user_login/')
+        browser.find_element(By.NAME, 'email').send_keys('seltestuser@unomaha.edu')
+        browser.find_element(By.NAME, 'password').send_keys('T3stp@ssword4Sel')
+        browser.find_element(By.CSS_SELECTOR, 'button[type="submit"]').click()
+        WebDriverWait(browser, 10).until(EC.url_contains('/all_listings_view'))
+        assert browser.current_url.endswith('/all_listings_view/')
 
 
 class TestCreateAccount:
@@ -149,12 +166,42 @@ class TestCreateAccount:
         assert browser.find_element(By.ID, 'password-error').is_displayed()
         
 
-    def test_create_account_email_already_in_use(self, live_server):
-        pytest.skip('Test not written yet. Awaiting user model.')
+    def test_create_account_email_already_in_use(self, browser, live_server, test_user, django_user_model):
+        """
+        Attempting to create an account with an email that's already tied to an account
+        displays an error and stays on account creation page.
+        """
+        browser.get(live_server.url + '/create_account/')
+        browser.find_element(By.NAME, 'firstName').send_keys('Duplicate')
+        browser.find_element(By.NAME, 'lastName').send_keys('Tester')
+        browser.find_element(By.NAME, 'email').send_keys('seltestuser@unomaha.edu')
+        browser.find_element(By.NAME, 'password1').send_keys('Comhluadart3st1')
+        browser.find_element(By.NAME, 'password2').send_keys('Comhluadart3st1')
+        browser.find_element(By.CSS_SELECTOR, 'button[type="submit"]').click()
+
+        assert browser.current_url.endswith('/create_account/')
+        alert = WebDriverWait(browser, 10).until(EC.visibility_of_element_located((By.CSS_SELECTOR, ".alert")))
+        assert "an account with this email already exists." in alert.text.lower()
+        assert django_user_model.objects.filter(email='seltestuser@unomaha.edu').count() == 1
 
 
-    def test_create_account_invalid_email_domain(self, live_server):
-        pytest.skip('Test not written yet. Awaiting email domain validation.')
+    def test_create_account_invalid_email_domain(self, browser, live_server, django_user_model) -> None:
+        """
+        Attempting to create an account with an email address with a domain other than @unomaha.edu or @nebraska.edu
+        will display an error and stay on account creation page.
+        """
+        browser.get(live_server.url + '/create_account/')
+        browser.find_element(By.NAME, 'firstName').send_keys('Test')
+        browser.find_element(By.NAME, 'lastName').send_keys('Account')
+        browser.find_element(By.NAME, 'email').send_keys('seltestuser@notunomaha.edu')
+        browser.find_element(By.NAME, 'password1').send_keys('Comhluadart3st1')
+        browser.find_element(By.NAME, 'password2').send_keys('Comhluadart3st1')
+        browser.find_element(By.CSS_SELECTOR, 'button[type="submit"]').click()
+
+        assert browser.current_url.endswith('/create_account/')
+        alert = WebDriverWait(browser, 10).until(EC.visibility_of_element_located((By.CSS_SELECTOR, ".alert")))
+        assert "please use your @unomaha.edu email address." in alert.text.lower()
+        assert not django_user_model.objects.filter(email='seltestuser@notunomaha.edu').exists()
 
 
 class TestAccountSummary:
