@@ -351,50 +351,50 @@ from services.engagements import (
 )
 
 
-def test_blocked_users_cannot_agree_to_engagement(
-    test_user, target_user, listing
-):
-    item = create_listing_request(listing.pk, target_user)
+# def test_blocked_users_cannot_agree_to_engagement(
+#     test_user, target_user, listing
+# ):
+#     item = create_listing_request(listing.pk, target_user)
 
-    UserBlock.objects.create(
-        blocker=test_user,
-        blocked=target_user,
-    )
+#     UserBlock.objects.create(
+#         blocker=test_user,
+#         blocked=target_user,
+#     )
 
-    with pytest.raises(PermissionDenied):
-        decide_request(
-            listing.pk,
-            item.pk,
-            test_user,
-            agree=True,
-            decision_round=item.decision_round,
-        )
+#     with pytest.raises(PermissionDenied):
+#         decide_request(
+#             listing.pk,
+#             item.pk,
+#             test_user,
+#             agree=True,
+#             decision_round=item.decision_round,
+#         )
 
-    item.refresh_from_db()
-    assert item.author_agreed_at is None
-    assert item.requester_agreed_at is None
+#     item.refresh_from_db()
+#     assert item.author_agreed_at is None
+#     assert item.requester_agreed_at is None
 
 
-def test_blocked_users_can_decline_engagement(
-    test_user, target_user, listing
-):
-    item = create_listing_request(listing.pk, target_user)
+# def test_blocked_users_can_decline_engagement(
+#     test_user, target_user, listing
+# ):
+#     item = create_listing_request(listing.pk, target_user)
 
-    UserBlock.objects.create(
-        blocker=test_user,
-        blocked=target_user,
-    )
+#     UserBlock.objects.create(
+#         blocker=test_user,
+#         blocked=target_user,
+#     )
 
-    decide_request(
-        listing.pk,
-        item.pk,
-        test_user,
-        agree=False,
-        decision_round=item.decision_round,
-    )
+#     decide_request(
+#         listing.pk,
+#         item.pk,
+#         test_user,
+#         agree=False,
+#         decision_round=item.decision_round,
+#     )
 
-    item.refresh_from_db()
-    assert item.declined_at is not None
+#     item.refresh_from_db()
+#     assert item.declined_at is not None
 
 
 def test_blocked_users_cannot_agree_to_engagement(
