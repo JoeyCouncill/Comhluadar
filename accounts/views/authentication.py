@@ -37,6 +37,9 @@ def user_login(request):
 
 @login_not_required
 def create_account(request):
+
+    domains = ["unomaha.edu"]
+
     if request.method == "POST":
         firstName = request.POST.get("firstName", "").strip()
         lastName = request.POST.get("lastName", "").strip()
@@ -53,7 +56,8 @@ def create_account(request):
             validate_email(email)
         except ValidationError:
             errors.append("Please enter a valid email address.")
-
+        if email.split("@")[-1] not in domains:
+            errors.append("Please use your @unomaha.edu email address.")
         if User.objects.filter(username__iexact=email).exists():
             errors.append("An account with this email already exists.")
         if password1 != password2:
