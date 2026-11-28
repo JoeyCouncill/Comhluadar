@@ -40,10 +40,6 @@ class TestLogin:
         assert browser.current_url.endswith('/create_account/')
         assert 'Comhluadar | Create Account' in browser.title
         assert browser.find_element(By.NAME, 'email').is_displayed()
-        
-
-    def test_login_forgot_password_link(self, browser, live_server, test_user):
-        pytest.skip('Test not written yet. Awaiting forgot password functionality.')
 
 
     def test_login_invalid_username(self, browser, live_server) -> None:
