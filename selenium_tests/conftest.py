@@ -18,9 +18,9 @@ def browser():
 @pytest.fixture
 def test_user(django_user_model):
     user = django_user_model.objects.create_user(
-        username="seltestuser@example.com",
+        username="seltestuser@unomaha.edu",
         password="T3stp@ssword4Sel",
-        email="seltestuser@example.com",
+        email="seltestuser@unomaha.edu",
         first_name="Sel",
         last_name="Tester",
     )
@@ -34,9 +34,9 @@ def test_user(django_user_model):
 @pytest.fixture
 def other_user(django_user_model):
     user = django_user_model.objects.create_user(
-        username="seltestuser2@example.com",
+        username="seltestuser2@unomaha.edu",
         password="T3stp@ssword4Sel2",
-        email="seltestuser2@example.com",
+        email="seltestuser2@unomaha.edu",
         first_name="Sel2",
         last_name="Tester",
     )
@@ -50,7 +50,7 @@ def other_user(django_user_model):
 @pytest.fixture
 def logged_in_browser(browser, live_server, test_user):
     browser.get(live_server.url + '/user_login/')
-    browser.find_element(By.NAME, "email").send_keys("seltestuser@example.com")
+    browser.find_element(By.NAME, "email").send_keys("seltestuser@unomaha.edu")
     browser.find_element(By.NAME, "password").send_keys("T3stp@ssword4Sel")
     browser.find_element(By.CSS_SELECTOR, 'button[type="submit"]').click()
 
@@ -78,4 +78,15 @@ def test_request_listing(other_user):
         service_type="request",
         category="General Labor",
         date=date.today() + timedelta(days=3),
+    )
+
+@pytest.fixture
+def test_own_listing(test_user):
+    return Listing.objects.create(
+        author=test_user,
+        title="Own Selenium Listing",
+        description="Own Test Description",
+        service_type="offer",
+        category="Tutoring",
+        date=date.today() + timedelta(days=5),
     )
