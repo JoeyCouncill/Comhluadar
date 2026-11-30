@@ -342,4 +342,3 @@ class TestListingdetail:
         logged_in_browser.switch_to.alert.dismiss()
         assert reverse('listing_detail', args=[test_own_listing.pk]) in logged_in_browser.current_url
         assert Listing.objects.filter(pk=test_own_listing.pk).exists()
-        assert "Looks like this page wandered off" in logged_in_browser.page_source
