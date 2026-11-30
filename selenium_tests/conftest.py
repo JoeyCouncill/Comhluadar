@@ -79,3 +79,14 @@ def test_request_listing(other_user):
         category="General Labor",
         date=date.today() + timedelta(days=3),
     )
+
+@pytest.fixture
+def test_own_listing(test_user):
+    return Listing.objects.create(
+        author=test_user,
+        title="Own Selenium Listing",
+        description="Own Test Description",
+        service_type="offer",
+        category="Tutoring",
+        date=date.today() + timedelta(days=5),
+    )
