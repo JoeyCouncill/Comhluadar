@@ -270,7 +270,7 @@ class TestListingdetail:
         Attempting to navigate directly to a listing detail page that doesn't exist gives a 404 page.
         """
         logged_in_browser.get(live_server.url + reverse('listing_detail', args=[99999]))
-        assert "Not Found" in logged_in_browser.page_source
+        assert "Looks like this page wandered off" in logged_in_browser.page_source
 
     def test_non_author_cannot_see_author_controls(self, logged_in_browser, live_server, test_offer_listing) -> None:
         """
@@ -342,3 +342,4 @@ class TestListingdetail:
         logged_in_browser.switch_to.alert.dismiss()
         assert reverse('listing_detail', args=[test_own_listing.pk]) in logged_in_browser.current_url
         assert Listing.objects.filter(pk=test_own_listing.pk).exists()
+        assert "Looks like this page wandered off" in logged_in_browser.page_source
