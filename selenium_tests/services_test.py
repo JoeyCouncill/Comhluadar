@@ -181,7 +181,9 @@ class TestNewlisting:
         logged_in_browser.find_element(By.CSS_SELECTOR, 'form button.btn-success').click()
 
         alert = WebDriverWait(logged_in_browser, 5).until(EC.presence_of_element_located((By.CLASS_NAME, "alert")))
+
         assert 'Your listing has been saved!' in alert.text
+        assert 'Your listing has been saved!' in logged_in_browser.find_element(By.CLASS_NAME, 'alert').text
 
         listing = Listing.objects.get(title='Selenium Created Listing')
         assert listing.author == test_user
@@ -230,7 +232,7 @@ class TestListingdetail:
         browser.get(live_server.url + reverse('listing_detail', args=[test_offer_listing.pk]))
         assert '/user_login/' in browser.current_url
 
-    def test_listing_details_load(self, logged_in_browser, live_server, test_offer_listing, other_user) -> None:
+    def test_listing_details_load(self, logged_in_browser, live_server, test_offer_listing) -> None:
         """
         Detail page displays the listing's title, type, category, description, service date, and author.
         """
@@ -270,7 +272,7 @@ class TestListingdetail:
         Attempting to navigate directly to a listing detail page that doesn't exist gives a 404 page.
         """
         logged_in_browser.get(live_server.url + reverse('listing_detail', args=[99999]))
-        assert "Not Found" in logged_in_browser.page_source
+        assert "Looks like this page wandered off" in logged_in_browser.page_source
 
     def test_non_author_cannot_see_author_controls(self, logged_in_browser, live_server, test_offer_listing) -> None:
         """
