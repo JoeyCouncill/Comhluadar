@@ -7,6 +7,20 @@
 
 <div class="container mt-4">
 
+
+  <!-- Feedback after blocking, unblocking, or reporting -->
+  {% if messages %}
+    <div id="profile-action-messages" aria-live="polite">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}"
+             role="alert">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+
   <!-- Cover Photo -->
   <div
     id="profile-cover-photo"
@@ -80,16 +94,48 @@
       </div>
     </div>
 
-    {% if is_own_profile %}
-      <a
-        href="{% url 'edit_profile' %}"
-        class="btn btn-primary"
-        id="edit-profile-button"
-      >
-        Edit Profile
-      </a>
+
+<div class="d-flex flex-wrap gap-2 align-items-center">
+  {% if is_own_profile %}
+    <a
+      href="{% url 'edit_profile' %}"
+      class="btn btn-primary"
+      id="edit-profile-button"
+    >
+      Edit Profile
+    </a>
+  {% else %}
+    {% if has_blocked_user %}
+      <form method="post"
+            action="{% url 'unblock_user' profile_user.pk %}">
+        {% csrf_token %}
+        <button type="submit"
+                class="btn btn-outline-secondary"
+                id="unblock-user-button">
+          Unblock User
+        </button>
+      </form>
+    {% else %}
+      <form method="post"
+            action="{% url 'block_user' profile_user.pk %}"
+            onsubmit="return confirm('Block this user? You will no longer be able to message or initiate engagements with each other. Existing chats will be preserved.');">
+        {% csrf_token %}
+        <button type="submit"
+                class="btn btn-outline-danger"
+                id="block-user-button">
+          Block User
+        </button>
+      </form>
     {% endif %}
-  </div>
+
+    <a href="{% url 'report_user' profile_user.pk %}"
+       class="btn btn-outline-secondary"
+       id="report-user-button">
+      Report User
+    </a>
+  {% endif %}
+</div>
+
 
   <!-- Profile Tabs -->
   <ul class="nav nav-tabs mb-4" id="profile-tabs" role="tablist">
