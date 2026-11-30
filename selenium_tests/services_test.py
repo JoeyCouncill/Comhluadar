@@ -109,6 +109,9 @@ class TestBrowselistings:
         """
         'browse listings' page orders listings correctly for each sort option.
         """
+        Listing.objects.filter(pk=test_offer_listing.pk).update(created_at=timezone.now())
+        Listing.objects.filter(pk=test_request_listing.pk).update(created_at=timezone.now() + timedelta(days=1))
+
         logged_in_browser.get(live_server.url + f'/all_listings_view/?sort={sort_value}')
         listing_titles = []
         for title in logged_in_browser.find_elements(By.CLASS_NAME, "card-title"):
@@ -286,4 +289,4 @@ class TestListingdetail:
         Attempting to navigate directly to a listing detail page that doesn't exist gives a 404 page.
         """
         logged_in_browser.get(live_server.url + reverse('listing_detail', args=[99999]))
-        assert "Not Found" in logged_in_browser.page_source
+        assert "Looks like this page wandered off" in logged_in_browser.page_source
