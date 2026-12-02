@@ -1,3 +1,4 @@
+
 import pytest
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -25,7 +26,7 @@ def test_user(django_user_model):
         last_name="Tester",
     )
     profile, _ = Profile.objects.get_or_create(user=user)
-    profile.skills = "Technology"
+    profile.skills = ["Technology"]
     profile.interests = "Test interests for selenium"
     profile.bio = "Test bio for selenium."
     profile.save()
@@ -41,7 +42,7 @@ def other_user(django_user_model):
         last_name="Tester",
     )
     profile, _ = Profile.objects.get_or_create(user=user)
-    profile.skills = "Technology"
+    profile.skills = ["Technology"]
     profile.interests = "Test interests for selenium"
     profile.bio = "Test bio for selenium."
     profile.save()
