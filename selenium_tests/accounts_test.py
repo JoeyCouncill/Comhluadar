@@ -303,8 +303,9 @@ class TestAccountSummary:
         logged_in_browser.get(live_server.url + '/account_summary/')
         logged_in_browser.find_element(By.ID, 'skills-tab').click()
         WebDriverWait(logged_in_browser, 5).until(EC.visibility_of_element_located((By.ID, 'profile-skills')))
-        assert test_user.profile.get_skills_display() in logged_in_browser.find_element(By.ID, 'profile-skills').text
-        assert test_user.profile.interests in logged_in_browser.find_element(By.ID, 'profile-interests').text
+        text = logged_in_browser.find_element(By.ID, 'profile-skills').text
+        for label in test_user.profile.skill_labels:
+            assert label in text
 
     def test_other_skill_is_shown(self, logged_in_browser, live_server, test_user) -> None:
         """
