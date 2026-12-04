@@ -438,7 +438,8 @@ class TestEditListing:
         logged_in_browser.get(live_server.url + reverse('edit_listing', args=[test_own_listing.id]) + f"?next={detail}")
 
         logged_in_browser.find_element(By.ID, "save-listing-button").click()
-        WebDriverWait(logged_in_browser, 5).until(EC.url_contains(detail))
+        WebDriverWait(logged_in_browser, 5).until(EC.none_of(EC.url_contains('/edit')))
+        assert logged_in_browser.current_url.endswith(detail)
 
 class TestEngagementRequests:
     """
@@ -499,7 +500,7 @@ class TestEngagementRequests:
         WebDriverWait(logged_in_browser, 5).until(EC.staleness_of(btn))
 
         WebDriverWait(logged_in_browser, 5).until(
-            EC.text_to_be_present_in_element((By.TAG_NAME, "body"), "You agreed. Waiting for the other participant.")
+            lambda d: "You agreed. Waiting for the other participant." in d.page_source
         )
 
     def test_both_agreeing_confirms_engagement(

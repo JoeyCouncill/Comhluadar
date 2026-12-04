@@ -91,8 +91,9 @@ class TestBlockAccount:
         ).click()
 
         WebDriverWait(logged_in_browser, 5).until(
-            EC.text_to_be_present_in_element((By.TAG_NAME, "body"), "This one's not yours to open")
+            lambda d: "This one's not yours to open" in d.page_source
         )
+
         assert not ListingRequest.objects.filter(listing=test_offer_listing, requester=test_user).exists()
 
     def test_blocked_author_cannot_start_chat(
@@ -109,8 +110,9 @@ class TestBlockAccount:
         logged_in_browser.find_element(By.XPATH, "//button[normalize-space()='Start chat']").click()
 
         WebDriverWait(logged_in_browser, 5).until(
-            EC.text_to_be_present_in_element((By.TAG_NAME, "body"), "This one's not yours to open")
+            lambda d: "This one's not yours to open" in d.page_source
         )
+
         item.refresh_from_db()
         assert item.chat_id is None
 
@@ -138,8 +140,9 @@ class TestBlockAccount:
         logged_in_browser.find_element(By.XPATH, "//button[normalize-space()='Send']").click()
 
         WebDriverWait(logged_in_browser, 5).until(
-            EC.text_to_be_present_in_element((By.TAG_NAME, "body"), "This one's not yours to open")
+            lambda d: "This one's not yours to open" in d.page_source
         )
+
         assert Message.objects.filter(chat=test_chat).count() == 0
 
     def test_cannot_agree_after_block(self, logged_in_browser, live_server, test_open_request, test_user, other_user):
@@ -152,8 +155,9 @@ class TestBlockAccount:
         logged_in_browser.find_element(By.CSS_SELECTOR, "button[name='decision'][value='agree']").click()
 
         WebDriverWait(logged_in_browser, 5).until(
-            EC.text_to_be_present_in_element((By.TAG_NAME, "body"), "This one's not yours to open")
+            lambda d: "This one's not yours to open" in d.page_source
         )
+
         test_open_request.refresh_from_db()
         assert test_open_request.author_agreed_at is None
 
@@ -183,8 +187,9 @@ class TestBlockAccount:
         logged_in_browser.find_element(By.XPATH, "//button[normalize-space()='Reopen request']").click()
 
         WebDriverWait(logged_in_browser, 5).until(
-            EC.text_to_be_present_in_element((By.TAG_NAME, "body"), "This one's not yours to open")
+            lambda d: "This one's not yours to open" in d.page_source
         )
+
         assert ListingRequest.objects.get(pk=test_declined_request.pk).declined_at is not None
 
 
