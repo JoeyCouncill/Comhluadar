@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -5,53 +6,99 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}Comhluadar{% endblock %}</title>
+
     <!-- Bootstrap CSS -->
     <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet" />
+
     <style>
       /* Custom Sidebar Styling */
       .sidebar {
-        height: 100vh; /* Full screen height */
-        background-color: #f8f9fa; /* Light gray background */
+        height: 100vh;
+        background-color: #f8f9fa;
         padding: 1rem;
-        position: fixed; /* Fixed on the left */
+        position: fixed;
+        left: 0;
+        top: 0;
         width: 180px;
         margin-right: 2px;
       }
+
       .content {
-        margin-left: 260px; /* Prevent content overlap with sidebar */
+        margin-left: 260px;
         padding: 2rem;
       }
     </style>
   </head>
+
   <body>
     <!-- Sidebar -->
     <div class="sidebar">
       <h4>Menu</h4>
+
       <ul class="nav flex-column">
+
+        <!-- Browse Listings -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'all_listings_view' %}"> Browse Listings </a>
+          <a
+            class="nav-link"
+            href="{% url 'all_listings_view' %}"
+          >
+            Browse Listings
+          </a>
         </li>
+
+        <!-- New Listing -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'new_listing' %}"> New Listing </a>
+          <a
+            class="nav-link"
+            href="{% url 'new_listing' %}"
+          >
+            New Listing
+          </a>
         </li>
+
+        <!-- My Account -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'account_summary' %}"> My Account </a>
+          <a
+            class="nav-link"
+            href="{% url 'account_summary' %}"
+          >
+            My Account
+          </a>
         </li>
+
+        <!-- Inbox -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'inbox' %}">
+          <a
+            class="nav-link"
+            href="{% url 'inbox' %}"
+          >
             Inbox
-            <span class="badge bg-danger ms-1 d-none" data-activity-badge="chats">
+
+            <span
+              class="badge bg-danger ms-1 d-none"
+              data-activity-badge="chats"
+            >
               <span data-badge-value></span>
-              <span class="visually-hidden"> 
+              <span class="visually-hidden">
                 Unread Conversations
               </span>
             </span>
           </a>
         </li>
+
+        <!-- Notifications -->
         <li class="nav-item">
-          <a class="nav-link" href="{% url 'notifications:inbox' %}">
+          <a
+            class="nav-link"
+            href="{% url 'notifications:inbox' %}"
+          >
             Notifications
-            <span class="badge bg-danger ms-1 d-none" data-activity-badge="notifications">
+
+            <span
+              class="badge bg-danger ms-1 d-none"
+              data-activity-badge="notifications"
+            >
               <span data-badge-value></span>
               <span class="visually-hidden">
                 Unread Notifications
@@ -59,34 +106,68 @@
             </span>
           </a>
         </li>
-      {% if user.is_authenticated %}
-        <li class="nav-item">
-          <form method="POST" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="nav-link btn btn-link">
-              Logout
-            </button>
-          </form>
-        </li>
-      {% else %}
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'user_login' %}">Login</a>
-        </li>
-      {% endif %}
+
+        <!-- TODO-46: Administrator Moderation Tools -->
+        {% if user.is_authenticated and user.is_staff and perms.accounts.view_userreport %}
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              href="{% url 'moderation_dashboard' %}"
+              id="moderation-tools-link"
+            >
+              Moderation Tools
+            </a>
+          </li>
+        {% endif %}
+
+        <!-- Authentication Navigation -->
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <form
+              method="POST"
+              action="{% url 'logout' %}"
+            >
+              {% csrf_token %}
+
+              <button
+                type="submit"
+                class="nav-link btn btn-link"
+              >
+                Logout
+              </button>
+            </form>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              href="{% url 'user_login' %}"
+            >
+              Login
+            </a>
+          </li>
+        {% endif %}
+
       </ul>
     </div>
 
     <!-- Main Content -->
-    <main class="content">{% block content %} {% endblock %}</main>
+    <main class="content">
+      {% block content %}
+      {% endblock %}
+    </main>
 
-    <!-- Bootstrap JS -->
+    <!-- Bootstrap JavaScript -->
     <script src="{% static 'js/bootstrap.min.js' %}"></script>
+
+    <!-- Activity Badge Updates -->
     {% if user.is_authenticated %}
-      <script src="{% static 'js/activity-badges.js' %}"
+      <script
+        src="{% static 'js/activity-badges.js' %}"
         data-counts-url="{% url 'activity_counts' %}"
         defer
-      >
-      </script>
+      ></script>
     {% endif %}
+
   </body>
 </html>
