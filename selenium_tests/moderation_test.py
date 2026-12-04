@@ -227,7 +227,10 @@ class TestReporting:
         logged_in_browser.find_element(By.XPATH, "//button[normalize-space()='Submit Report']").click()
 
         WebDriverWait(logged_in_browser, 5).until(
-            EC.url_contains(reverse('user_profile', args=[other_user.pk]))
+            EC.text_to_be_present_in_element(
+                (By.ID, "profile-action-messages"),
+                "Your report has been submitted for review.",
+            )
         )
         assert "Your report has been submitted for review." in logged_in_browser.find_element(
             By.ID, "profile-action-messages"

@@ -494,7 +494,9 @@ class TestEngagementRequests:
         """
         logged_in_browser.get(live_server.url + reverse('chat_detail', args=[test_open_request.chat_id]))
 
-        logged_in_browser.find_element(By.CSS_SELECTOR, "button[name='decision'][value='agree']").click()
+        btn = logged_in_browser.find_element(By.CSS_SELECTOR, "button[name='decision'][value='agree']")
+        btn.click()
+        WebDriverWait(logged_in_browser, 5).until(EC.staleness_of(btn))
 
         WebDriverWait(logged_in_browser, 5).until(
             EC.text_to_be_present_in_element((By.TAG_NAME, "body"), "You agreed. Waiting for the other participant.")
