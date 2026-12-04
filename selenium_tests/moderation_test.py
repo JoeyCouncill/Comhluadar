@@ -343,7 +343,10 @@ class TestAdmin:
         logged_in_browser.find_element(By.NAME, "description").send_keys("Selenium end to end report")
         logged_in_browser.find_element(By.XPATH, "//button[normalize-space()='Submit Report']").click()
         WebDriverWait(logged_in_browser, 5).until(
-            EC.url_contains(reverse('user_profile', args=[other_user.pk]))
+            EC.text_to_be_present_in_element(
+                (By.ID, "profile-action-messages"),
+                "Your report has been submitted for review.",
+            )
         )
 
         # switch from the regular user to the moderator in the same browser
@@ -388,7 +391,7 @@ class TestAdmin:
         logged_in_admin_browser.find_element(By.NAME, "_save").click()
 
         WebDriverWait(logged_in_admin_browser, 5).until(
-            EC.url_contains(reverse('admin:accounts_userreport_changelist'))
+            EC.presence_of_element_located((By.CSS_SELECTOR, ".messagelist .success"))
         )
         test_report.refresh_from_db()
         assert test_report.status == new_value
