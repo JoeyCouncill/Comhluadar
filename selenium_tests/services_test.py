@@ -530,9 +530,9 @@ class TestEngagementRequests:
         logged_in_browser.find_element(By.CSS_SELECTOR, "button[name='decision'][value='decline']").click()
 
         WebDriverWait(logged_in_browser, 5).until(
-            EC.invisibility_of_element_located((By.CSS_SELECTOR, "button[name='decision'][value='agree']"))
+            EC.presence_of_element_located((By.XPATH, "//button[normalize-space()='Reopen request']"))
         )
-        assert logged_in_browser.find_elements(By.XPATH, "//button[normalize-space()='Reopen request']")
+        assert not logged_in_browser.find_elements(By.CSS_SELECTOR, "button[name='decision'][value='agree']")
 
     def test_reopen_declined_request(self, logged_in_browser, live_server, test_declined_request):
         """
