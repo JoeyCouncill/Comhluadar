@@ -1,6 +1,7 @@
 import os
 import random
 import django
+from django.utils import timezone
 
 #TODO: Reviews, messages
 
@@ -143,7 +144,39 @@ def generate_engagments_and_reviews(listings, users, real_author=None, *, comple
     except Exception as e:
         print(f'Error creating user reviews: {e}')
        
+def generate_reports(count, users, real_author=None):
+    """
+    Generates and inserts *count* number of user reports into the database.
+    Reporter and reported user are always different. If real_author is given,
+    half the reports are filed by that account.
+    """
+    print('Generating Test User Reports...')
+    try:
+        users = list(User.objects.all())
+        if len(users) < 2:
+            print('Not enough users found. At least 2 users are required.')
+            return
 
+        reports = []
+        for i in range(count):
+            reporter = real_author if i % 2 == 0 and real_author is not None else random.choice(users)
+            reported = random.choice([u for u in users if u.pk != reporter.pk])
+            status = random.choice(UserReport.Status.values)
+
+            reports.append(UserReport(
+                reporter=reporter,
+                reported_user=reported,
+                category=random.choice(UserReport.Category.values),
+                description=fake.paragraph()[:2000],
+                status=status,
+                reviewed_at=None if status == UserReport.Status.PENDING else timezone.now(),
+            ))
+
+        UserReport.objects.bulk_create(reports)
+        print('sample reports created successfully!')
+
+    except Exception as e:
+        print(f'Error creating reports: {e}')
 
 if __name__ == '__main__':
     username = input("Enter username for half of the entries to be tied to your account (Enter for purely test accounts): ")
@@ -160,3 +193,4 @@ if __name__ == '__main__':
     pending = completed + min(2, completed)
     generate_engagments_and_reviews(listings[:completed], users, real_author, complete=True)
     generate_engagments_and_reviews(listings[completed:pending], users, real_author, complete=False)
+    generate_reports(num_records, users, real_author)
