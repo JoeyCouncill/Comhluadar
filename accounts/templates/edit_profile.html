@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Edit Profile{% endblock %}
@@ -5,13 +6,15 @@
 {% block content %}
 <div class="container mt-4">
   <h1 class="mb-4">Edit Profile</h1>
-  <form 
-    id="edit-profile-form" 
-    method="post" 
+
+  <form
+    id="edit-profile-form"
+    method="post"
     action="{% url 'edit_profile' %}"
     enctype="multipart/form-data"
   >
     {% csrf_token %}
+
     {% if form.errors %}
       <div class="alert alert-danger" role="alert">
         Please correct the following errors.
@@ -77,9 +80,7 @@
 
     <!-- UNO Email -->
     <div class="mb-3">
-      <label class="form-label">
-        UNO Email
-      </label>
+      <label class="form-label">UNO Email</label>
       <input
         type="email"
         class="form-control"
@@ -90,9 +91,7 @@
 
     <!-- School -->
     <div class="mb-3">
-      <label class="form-label">
-        School
-      </label>
+      <label class="form-label">School</label>
       <input
         type="text"
         class="form-control"
@@ -101,44 +100,106 @@
       >
     </div>
 
-    <!-- Skills -->
+    <!-- Skills: Searchable Multiple Selection -->
     <div class="mb-3">
-      <label for="skills-select" class="form-label">
+      <label class="form-label" id="skills-label">
         Skills
       </label>
-      <select
-        class="form-select"
-        id="skills-select"
-        name="skills"
-      >
-        {% for value, label in form.fields.skills.choices %}
-          <option
-            value="{{ value }}"
-            {% if form.skills.value == value %}selected{% endif %}
+
+      <div class="dropdown" id="skills-dropdown">
+        <button
+          type="button"
+          class="btn btn-outline-secondary dropdown-toggle w-100 text-start"
+          id="skills-dropdown-button"
+          aria-expanded="false"
+          aria-controls="skills-dropdown-menu"
+          aria-labelledby="skills-label skills-dropdown-button"
+        >
+          <span id="skills-selection-label">
+            Select your skills
+          </span>
+        </button>
+
+        <div
+          class="dropdown-menu w-100 p-3 shadow"
+          id="skills-dropdown-menu"
+          aria-labelledby="skills-dropdown-button"
+        >
+          <!-- Search -->
+          <label for="skills-search" class="visually-hidden">
+            Search skills
+          </label>
+
+          <input
+            type="search"
+            id="skills-search"
+            class="form-control mb-3"
+            placeholder="Search skills..."
+            autocomplete="off"
           >
-            {{ label }}
-          </option>
-        {% endfor %}
-      </select>
+
+          <!-- Multiple Skills -->
+          <div
+            id="skills-options"
+            style="max-height: 220px; overflow-y: auto;"
+          >
+            {% for value, label in form.fields.skills.choices %}
+              <div class="form-check skill-option mb-2">
+                <input
+                  class="form-check-input skill-checkbox"
+                  type="checkbox"
+                  name="skills"
+                  value="{{ value }}"
+                  id="skill-{{ forloop.counter }}"
+                  {% if value in form.skills.value %}checked{% endif %}
+                >
+
+                <label
+                  class="form-check-label"
+                  for="skill-{{ forloop.counter }}"
+                >
+                  {{ label }}
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+
+          <p
+            id="skills-no-results"
+            class="text-muted d-none mb-0"
+          >
+            No matching skills found.
+          </p>
+        </div>
+      </div>
+
+      <div class="form-text">
+        Select all the skills you can offer.
+      </div>
     </div>
 
     <!-- Other Skill -->
     <div
-      class="mb-3"
+      class="mb-3 d-none"
       id="other-skill-container"
-      style="display: none;"
     >
       <label for="other-skill-input" class="form-label">
         Other Skill
       </label>
+
       <input
         type="text"
         class="form-control"
         id="other-skill-input"
         name="other_skill"
+        maxlength="100"
         placeholder="Enter another skill"
         value="{{ form.other_skill.value|default_if_none:'' }}"
       >
+
+      <div class="form-text">
+        Describe your additional skill.
+      </div>
     </div>
 
     <!-- Interests -->
@@ -146,6 +207,7 @@
       <label for="interests-input" class="form-label">
         Interests
       </label>
+
       <input
         type="text"
         class="form-control"
@@ -161,6 +223,7 @@
       <label for="bio-input" class="form-label">
         About Me
       </label>
+
       <textarea
         class="form-control"
         id="bio-input"
@@ -168,9 +231,8 @@
         rows="5"
         maxlength="500"
         placeholder="Tell other UNO students a little about yourself."
-      >
-        {{ form.bio.value|default_if_none:'' }}
-      </textarea>
+      >{{ form.bio.value|default_if_none:'' }}</textarea>
+
       <div class="form-text">
         Maximum 500 characters.
       </div>
@@ -184,6 +246,7 @@
     >
       Save Changes
     </button>
+
     <a
       href="{% url 'account_summary' %}"
       class="btn btn-secondary"
@@ -195,18 +258,167 @@
 </div>
 
 <script>
-  const skillsSelect = document.getElementById("skills-select");
-  const otherSkillContainer = document.getElementById("other-skill-container");
-  const otherSkillInput = document.getElementById("other-skill-input");
+  // TODO-230: Searchable multi-select skills.
 
-  skillsSelect.addEventListener("change", function () {
-    if (this.value === "Other") {
-      otherSkillContainer.style.display = "block";
-    } else {
-      otherSkillContainer.style.display = "none";
-      otherSkillInput.value = "";
+  const skillsDropdown = document.getElementById(
+    "skills-dropdown"
+  );
+
+  const dropdownButton = document.getElementById(
+    "skills-dropdown-button"
+  );
+
+  const dropdownMenu = document.getElementById(
+    "skills-dropdown-menu"
+  );
+
+  const skillCheckboxes = document.querySelectorAll(
+    ".skill-checkbox"
+  );
+
+  const selectionLabel = document.getElementById(
+    "skills-selection-label"
+  );
+
+  const skillsSearch = document.getElementById(
+    "skills-search"
+  );
+
+  const skillOptions = document.querySelectorAll(
+    ".skill-option"
+  );
+
+  const noResults = document.getElementById(
+    "skills-no-results"
+  );
+
+  const otherSkillContainer = document.getElementById(
+    "other-skill-container"
+  );
+
+  const otherSkillInput = document.getElementById(
+    "other-skill-input"
+  );
+
+  // --------------------------------------------
+  // OPEN AND CLOSE DROPDOWN
+  // --------------------------------------------
+
+  function setDropdownOpen(isOpen) {
+    dropdownMenu.classList.toggle("show", isOpen);
+    dropdownButton.classList.toggle("show", isOpen);
+
+    dropdownButton.setAttribute(
+      "aria-expanded",
+      String(isOpen)
+    );
+
+    if (isOpen) {
+      skillsSearch.focus();
+    }
+  }
+
+  dropdownButton.addEventListener("click", function () {
+    const isOpen = dropdownMenu.classList.contains("show");
+
+    setDropdownOpen(!isOpen);
+  });
+
+  // Close when clicking outside the dropdown.
+  document.addEventListener("click", function (event) {
+    if (!skillsDropdown.contains(event.target)) {
+      setDropdownOpen(false);
     }
   });
+
+  // Close with Escape for keyboard accessibility.
+  document.addEventListener("keydown", function (event) {
+    if (
+      event.key === "Escape" &&
+      dropdownMenu.classList.contains("show")
+    ) {
+      setDropdownOpen(false);
+      dropdownButton.focus();
+    }
+  });
+
+  // --------------------------------------------
+  // UPDATE SELECTED SKILLS
+  // --------------------------------------------
+
+  function updateSelectedSkills(clearOther = false) {
+    const selected = Array.from(skillCheckboxes).filter(
+      checkbox => checkbox.checked
+    );
+
+    if (selected.length === 0) {
+      selectionLabel.textContent = "Select your skills";
+    } else if (selected.length === 1) {
+      selectionLabel.textContent =
+        selected[0].nextElementSibling.textContent.trim();
+    } else {
+      selectionLabel.textContent =
+        `${selected.length} skills selected`;
+    }
+
+    // Show the custom field only when Other is selected.
+    const hasOther = selected.some(
+      checkbox => checkbox.value === "Other"
+    );
+
+    otherSkillContainer.classList.toggle(
+      "d-none",
+      !hasOther
+    );
+
+    if (!hasOther && clearOther) {
+      otherSkillInput.value = "";
+    }
+  }
+
+  skillCheckboxes.forEach(checkbox => {
+    checkbox.addEventListener("change", function () {
+      updateSelectedSkills(true);
+    });
+  });
+
+  // --------------------------------------------
+  // SEARCH AND FILTER SKILLS
+  // --------------------------------------------
+
+  function filterSkills() {
+    const query = skillsSearch.value.toLowerCase().trim();
+
+    let visibleCount = 0;
+
+    skillOptions.forEach(option => {
+      const label = option
+        .querySelector("label")
+        .textContent
+        .toLowerCase();
+
+      const matches = label.includes(query);
+
+      option.style.display = matches ? "" : "none";
+
+      if (matches) {
+        visibleCount++;
+      }
+    });
+
+    noResults.classList.toggle(
+      "d-none",
+      visibleCount > 0
+    );
+  }
+
+  skillsSearch.addEventListener("input", filterSkills);
+
+  // --------------------------------------------
+  // INITIALIZE SAVED SELECTIONS
+  // --------------------------------------------
+
+  updateSelectedSkills();
 </script>
 
 {% endblock %}

@@ -14,7 +14,7 @@ def test_user(db, django_user_model, client):
         password="My-Strong-Test-Password-928!",
     )
     profile, _ = Profile.objects.get_or_create(user=user)
-    profile.skills = "Tutoring"
+    profile.skills = ["Tutoring"]
     profile.other_skill = ""
     profile.interests = "Programming"
     profile.bio = "Deepas bio."

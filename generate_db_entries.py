@@ -48,7 +48,7 @@ def generate_user_profiles(count=10):
         Profile.objects.bulk_create([
             Profile(
                 user = user,
-                skills = random.choice(Profile.SKILL_CHOICES),
+                skills = [random.choice(Profile.SKILL_CHOICES)[0]],
                 interests = fake.words(5, unique=True),
                 bio = fake.sentences(nb=5)[:500]
             )

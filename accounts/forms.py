@@ -2,7 +2,14 @@ from django import forms
 from .models import Profile, UserReport
 
 
+
 class EditProfileForm(forms.ModelForm):
+    skills = forms.MultipleChoiceField(
+        choices=Profile.SKILL_CHOICES,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+
     first_name = forms.CharField(max_length=150)
     last_name = forms.CharField(max_length=150)
 
@@ -37,8 +44,11 @@ class EditProfileForm(forms.ModelForm):
                     "Images must be under 5 MB.",
                 )
 
-        if cleaned_data.get("skills") == "Other":
-            if not cleaned_data.get("other_skill"):
+
+        selected_skills = cleaned_data.get("skills", [])
+
+        if "Other" in selected_skills:
+            if not cleaned_data.get("other_skill", "").strip():
                 self.add_error(
                     "other_skill",
                     "Please describe your other skill.",
@@ -47,6 +57,7 @@ class EditProfileForm(forms.ModelForm):
             cleaned_data["other_skill"] = ""
 
         return cleaned_data
+
 
 class UserReportForm(forms.ModelForm):
     class Meta:

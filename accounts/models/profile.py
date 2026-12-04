@@ -1,3 +1,4 @@
+
 from django.conf import settings
 from django.db import models
 from django.templatetags.static import static
@@ -9,6 +10,7 @@ class Profile(models.Model):
         on_delete=models.CASCADE,
         related_name="profile",
     )
+
     @property
     def display_name(self):
         return self.user.email.partition("@")[0]
@@ -18,9 +20,10 @@ class Profile(models.Model):
         if self.profile_picture:
             return self.profile_picture.url
         return static("images/default_pfp.svg.webp")
-    
-    ##djangos built in AUTH_USER_MODEL already holds email, password, username, first name, and last name
-    ##the profile model is for adding fields we want on the profile page/other than the above mentioned fields (: 
+
+    # Profile-specific information.
+    # Django's AUTH_USER_MODEL already stores email,
+    # username, first name, last name, and password.
 
     SKILL_CHOICES = [
         ("Tutoring", "Tutoring"),
@@ -32,19 +35,60 @@ class Profile(models.Model):
         ("Other", "Other"),
     ]
 
-    skills = models.CharField(max_length=20, choices=SKILL_CHOICES, blank=True)
+    # TODO-230: Store multiple selected skills as a JSON list.
+    skills = models.JSONField(default=list, blank=True)
+
+    # Custom description when "Other" is selected.
     other_skill = models.CharField(max_length=100, blank=True)
+
     interests = models.CharField(max_length=255, blank=True)
     bio = models.TextField(max_length=500, blank=True)
-
     profile_picture = models.ImageField(
         upload_to="profiles/pfp/",
         blank=True,
     )
+
     cover_photo = models.ImageField(
         upload_to="profiles/covers/",
         blank=True,
     )
+
+    @property
+    def skill_labels(self):
+        """
+        Return readable labels for all selected skills.
+
+        Examples:
+            ["Technology", "Photography"]
+                -> ["Technology", "Photography"]
+
+            ["Art-design"]
+                -> ["Art & Design"]
+
+            ["Tutoring", "Other"] with other_skill="Music"
+                -> ["Tutoring", "Music"]
+
+            []
+                -> []
+        """
+        labels = dict(self.SKILL_CHOICES)
+        selected = self.skills
+
+        # Compatibility with older test fixtures using strings.
+        if not isinstance(selected, list):
+            selected = [selected] if selected else []
+
+        result = []
+
+        for skill in selected:
+            if skill == "Other":
+                result.append(
+                    self.other_skill.strip() or "Other"
+                )
+            else:
+                result.append(labels.get(skill, skill))
+
+        return result
 
     def __str__(self):
         return f"{self.user.get_username()}'s profile"
@@ -56,11 +100,13 @@ class UserBlock(models.Model):
         on_delete=models.CASCADE,
         related_name="blocks_created",
     )
+
     blocked = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="blocks_received",
     )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -96,21 +142,26 @@ class UserReport(models.Model):
         on_delete=models.CASCADE,
         related_name="reports_submitted",
     )
+
     reported_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="reports_received",
     )
+
     category = models.CharField(
         max_length=20,
         choices=Category.choices,
     )
+
     description = models.TextField(max_length=2000)
+
     status = models.CharField(
         max_length=10,
         choices=Status.choices,
         default=Status.PENDING,
     )
+
     created_at = models.DateTimeField(auto_now_add=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)
 
@@ -126,4 +177,7 @@ class UserReport(models.Model):
         ]
 
     def __str__(self):
-        return f"Report #{self.pk} - {self.get_category_display()}"
+        return (
+            f"Report #{self.pk} - "
+            f"{self.get_category_display()}"
+        )

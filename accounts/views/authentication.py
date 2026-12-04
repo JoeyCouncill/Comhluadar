@@ -88,4 +88,3 @@ def create_account(request):
             messages.error(request, error)
 
     return render(request, "create_account.html")
-
