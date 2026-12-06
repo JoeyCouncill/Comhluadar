@@ -1,0 +1,178 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Comhluadar{% endblock %}</title>
+    <!-- Bootstrap CSS -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet" />
+
+     <!-- Google Fonts: Playfair Display + Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+      /* Custom Sidebar Styling */
+      .sidebar {
+        height: 100vh; /* Full screen height */
+        background-color: #b5a398; /* Light brown background */
+        padding: 1rem;
+        position: fixed; /* Fixed on the left */
+        width: 180px;
+        margin-right: 2px;
+      }
+      .content {
+        margin-left: 260px; /* Prevent content overlap with sidebar */
+        padding: 2rem;
+      }
+      body {
+        background-image: url("{% static 'images/ComhluadarBackgroundFinalDemo.jpg' %}");
+        background-repeat: no-repeat;
+        background-position: center center;
+        background-size: cover;
+        background-attachment: fixed;
+        min-height: 100vh;
+      }
+
+      /* Heading Fonts */
+      h1, h2, h3, h4, h5, h6 {
+          font-family: 'Playfair Display', serif;
+          font-weight: 700;
+      }
+
+      /* Buttons and Form Elements */
+      button, input, textarea, select {
+          font-family: 'Nunito', sans-serif;
+      }
+
+    /* Sidebar Links */
+      .sidebar .nav-link {
+          font-family: 'Nunito', sans-serif;
+          font-size: 15px;
+          font-weight: 700;
+          color: #fffbf0;
+      }
+
+      /* Sidebar Link Hover */
+      .sidebar .nav-link:hover {
+          color: #341800;
+      }
+
+      /* Center page headings, excluding sidebar */
+      .content h1,
+      .content h2,
+      .content h3 {
+    text-align: center;
+      }
+
+      /* Bootstrap Primary Color Customization */
+      :root {
+        --bs-primary: #000000;
+      }
+
+      /* Primary Text */
+      .text-primary {
+        color: #000000 !important;
+      }
+
+      /* Primary Buttons */
+      .btn-primary {
+        background-color: #000000 !important;
+        border-color: #000000 !important;
+      }
+
+      /* Primary Button Hover */
+      .btn-primary:hover {
+        background-color: #333333 !important;
+        border-color: #333333 !important;
+      }
+
+      /* Primary Backgrounds */
+      .bg-primary {
+        background-color: #000000 !important;
+      }
+
+    /* Profile Navigation Tabs */
+    .nav-tabs .nav-link {
+        color: #000000 !important;
+        background-color: transparent !important;
+        border-color: transparent !important;
+      }
+
+    /* Profile Tabs When Hovered */
+    .nav-tabs .nav-link:hover {
+        color: #000000 !important;
+        background-color: rgba(255, 255, 255, 0.5) !important;
+        border-color: #D8C4E8 !important;
+      }
+
+    /* Active Profile Tab */
+    .nav-tabs .nav-link.active {
+        color: #000000 !important;
+        background-color: #FFFFFF !important;
+        border-color: #DEE2E6 #DEE2E6 #FFFFFF !important;
+        font-weight: 700;
+    }
+
+    /* Outlined Primary Buttons */
+    .btn-outline-primary {
+        color: #000000 !important;
+        border-color: #000000 !important;
+        background-color: transparent !important;
+    }
+
+    /* Outlined Button Hover */
+    .btn-outline-primary:hover {
+        color: #FFFFFF !important;
+        background-color: #000000 !important;
+        border-color: #000000 !important;
+    }
+
+</style>
+
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h4>Menu</h4>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'all_listings_view' %}"> Browse Listings </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'new_listing' %}"> New Listing </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'account_summary' %}"> My Account </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'inbox' %}"> Inbox </a>
+        </li>
+      {% if user.is_authenticated %}
+        <li class="nav-item">
+          <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="nav-link btn btn-link">
+              Logout
+            </button>
+          </form>
+        </li>
+      {% else %}
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'login' %}">Login</a>
+        </li>
+      {% endif %}
+      </ul>
+    </div>
+
+    <!-- Main Content -->
+    <main class="content">{% block content %} {% endblock %}</main>
+
+    <!-- Bootstrap JS -->
+    <script src="{% static 'js/bootstrap.min.js' %}"></script>
+  </body>
+</html>
